@@ -131,12 +131,17 @@ async function reddit(q, page) {
 const SOURCES = { giphy, klipy, reddit };
 
 // ---------- search flow ----------
-const STOP = new Set('a an the with and of in on at to his her their its is are was like some kind that this guy meme gif memes where who really very looking for find one dressed wearing'.split(' '));
+const STOP = new Set('a an the w with and of in on at to his her their its is are was like some kind that this guy meme gif memes where who really very looking for find one dressed wearing wears has having'.split(' '));
+const ALIAS = { patrick: 'patrick star spongebob', spongebob: 'spongebob squarepants', squidward: 'squidward spongebob', krabs: 'mr krabs spongebob', plankton: 'plankton spongebob', sandy: 'sandy cheeks spongebob', shrek: 'shrek', pepe: 'pepe the frog', doge: 'doge', kermit: 'kermit the frog' };
 function localQueries(desc) {
-  const words = desc.toLowerCase().replace(/[^a-z0-9' ]/g, ' ').split(/\s+/).filter(w => w && !STOP.has(w));
+  const words = desc.toLowerCase().replace(/[^a-z0-9' ]/g, ' ').split(/\s+/).filter(w => w.length > 1 && !STOP.has(w));
   const qs = [words.slice(0, 6).join(' ')];
-  if (words.length > 3) qs.push(words.slice(0, 3).join(' '), words.slice(-3).join(' '));
-  return [...new Set(qs.filter(Boolean))];
+  // known character -> full name + each other word (e.g. "patrick star spongebob boots")
+  words.forEach(w => { if (ALIAS[w]) { const rest = words.filter(x => x !== w); qs.push(ALIAS[w] + ' ' + rest.join(' ')); rest.forEach(r => qs.push(ALIAS[w].split(' ').slice(0, 2).join(' ') + ' ' + r)); } });
+  // pairs of words for variety
+  for (let i = 0; i < words.length; i++) for (let j = i + 1; j < words.length; j++) qs.push(words[i] + ' ' + words[j]);
+  qs.push(words.slice(0, 3).join(' ') + ' meme');
+  return [...new Set(qs.map(q => q.trim()).filter(Boolean))].slice(0, 8);
 }
 
 $('#searchForm').onsubmit = async e => {
