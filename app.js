@@ -22,7 +22,7 @@ $('#saveKeys').onclick = () => {
   toast('Keys saved');
 };
 $('#clearSeen').onclick = () => { seen.clear(); saveSeen(); toast('Seen list cleared'); };
-['hideSeen', 'useAI'].forEach(id => {
+['hideSeen', 'useAI', 'tiktok'].forEach(id => {
   if (LS['mf_' + id] !== undefined) $('#' + id).checked = LS['mf_' + id] === '1';
   $('#' + id).onchange = e => LS['mf_' + id] = e.target.checked ? '1' : '0';
 });
@@ -84,7 +84,7 @@ function pick(obj, exts) { // find first URL with one of the extensions inside a
 
 async function giphy(q, page) {
   const k = keys().giphy; if (!k) return [];
-  const u = `https://api.giphy.com/v1/gifs/search?api_key=${encodeURIComponent(k)}&q=${encodeURIComponent(q)}&limit=${PER}&offset=${page * PER}&rating=r&lang=en`;
+  const u = `https://api.giphy.com/v1/gifs/${q === TREND ? 'trending' : 'search'}?api_key=${encodeURIComponent(k)}&q=${encodeURIComponent(q)}&limit=${PER}&offset=${page * PER}&rating=r&lang=en`;
   const j = await (await fetch(u)).json();
   return (j.data || []).map(g => ({
     id: 'giphy:' + g.id, src: 'giphy', title: g.title, page: g.url,
@@ -95,7 +95,7 @@ async function giphy(q, page) {
 
 async function klipy(q, page) {
   const k = keys().klipy; if (!k) return [];
-  const u = `https://api.klipy.com/api/v1/${encodeURIComponent(k)}/gifs/search?q=${encodeURIComponent(q)}&per_page=${PER}&page=${page + 1}&customer_id=memefinder&locale=en`;
+  const u = `https://api.klipy.com/api/v1/${encodeURIComponent(k)}/gifs/${q === TREND ? 'trending' : 'search'}?q=${encodeURIComponent(q)}&per_page=${PER}&page=${page + 1}&customer_id=memefinder&locale=en`;
   const j = await (await fetch(u)).json();
   const arr = j?.data?.data || [];
   return arr.map(g => {
@@ -110,7 +110,7 @@ async function klipy(q, page) {
 }
 
 async function reddit(q, page) {
-  if (page > 0) return [];
+  if (page > 0 || q === TREND) return [];
   const u = `https://www.reddit.com/search.json?q=${encodeURIComponent(q + ' meme')}&limit=50&raw_json=1&include_over_18=0`;
   const j = await (await fetch(u)).json();
   return (j?.data?.children || []).map(c => c.data).filter(p => {
@@ -129,6 +129,12 @@ async function reddit(q, page) {
 }
 
 const SOURCES = { giphy, klipy, reddit };
+const TREND = '__trending__';
+$('#trendBtn').onclick = () => {
+  state = { desc: 'trending', queries: $('#tiktok').checked ? [TREND, 'tiktok trend', 'tiktok meme', 'tiktok dance'] : [TREND], page: 0, items: [], ids: new Set(), seenSnapshot: new Set(seen) };
+  $('#grid').innerHTML = ''; $('#ai').hidden = true; $('#moreWrap').hidden = true; $('#fallback').hidden = true;
+  fetchPage();
+};
 
 // ---------- search flow ----------
 const STOP = new Set('a an the w with and of in on at to his her their its is are was like some kind that this guy meme gif memes where who really very looking for find one dressed wearing wears has having'.split(' '));
@@ -160,6 +166,7 @@ $('#searchForm').onsubmit = async e => {
     } catch (err) { status('AI step failed (' + err.message + '). Using plain keywords.'); }
   }
   if (!state.queries.length) state.queries = localQueries(desc);
+  if ($('#tiktok').checked) state.queries = [...state.queries.slice(0, 3).map(q => q + ' tiktok'), ...state.queries].slice(0, 8);
   renderFallback();
   await fetchPage();
 };
@@ -221,6 +228,7 @@ function renderFallback() {
   const el = $('#fallback'); el.hidden = false;
   el.innerHTML = `Also try: <a target="_blank" href="https://knowyourmeme.com/search?q=${q}">Know Your Meme</a>
     <a target="_blank" href="https://imgflip.com/memesearch?q=${q}">Imgflip</a>
+    <a target="_blank" href="https://www.tiktok.com/search?q=${q}">TikTok</a>
     <a target="_blank" href="https://tenor.com/search/${q}-gifs">Tenor</a>
     <a target="_blank" href="https://www.google.com/search?tbm=isch&q=${q}">Google Images</a>
     <a target="_blank" href="https://www.reddit.com/search/?q=${q}">Reddit</a>`;
