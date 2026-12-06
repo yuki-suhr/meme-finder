@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meme Finder</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>🔎 Meme Finder</h1>
+  <button id="settingsBtn" title="API keys">⚙️ Keys</button>
+</header>
+
+<form id="searchForm">
+  <input id="q" type="text" autocomplete="off" autofocus
+    placeholder='Describe it… e.g. "Patrick in boots and fishnet stockings"'>
+  <button type="submit">Find</button>
+</form>
+<div id="opts">
+  <label><input type="checkbox" id="hideSeen" checked> Push memes I've already seen to the bottom</label>
+  <label><input type="checkbox" id="useAI" checked> Use AI to figure out the meme name</label>
+  <button id="clearSeen" type="button" class="link">Reset "seen"</button>
+</div>
+
+<section id="ai" hidden></section>
+<div id="status"></div>
+<div id="grid"></div>
+<div id="moreWrap" hidden><button id="more">Load more</button></div>
+<section id="fallback" hidden></section>
+
+<dialog id="settings">
+  <form method="dialog">
+    <h2>API keys</h2>
+    <p class="small">Saved only in this browser (localStorage). Never uploaded anywhere except the API they belong to.</p>
+    <label>GIPHY key <a href="https://developers.giphy.com/dashboard/?create=true" target="_blank">get free</a>
+      <input id="kGiphy" type="password"></label>
+    <label>KLIPY key <a href="https://partner.klipy.com/" target="_blank">get free</a>
+      <input id="kKlipy" type="password"></label>
+    <label>Claude (Anthropic) key <span class="small">optional, for smart search</span> <a href="https://console.anthropic.com/settings/keys" target="_blank">get</a>
+      <input id="kClaude" type="password"></label>
+    <menu><button value="save" id="saveKeys">Save</button></menu>
+  </form>
+</dialog>
+
+<div id="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
