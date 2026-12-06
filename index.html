@@ -19,7 +19,7 @@
 </form>
 <div id="opts">
   <label><input type="checkbox" id="hideSeen" checked> Push memes I've already seen to the bottom</label>
-  <label><input type="checkbox" id="useAI" checked> Use AI to figure out the meme name</label>
+  <label hidden><input type="checkbox" id="useAI"> Use AI to figure out the meme name</label>
   <button id="clearSeen" type="button" class="link">Reset "seen"</button>
 </div>
 
@@ -37,7 +37,7 @@
       <input id="kGiphy" type="password"></label>
     <label>KLIPY key <a href="https://partner.klipy.com/" target="_blank">get free</a>
       <input id="kKlipy" type="password"></label>
-    <label>Claude (Anthropic) key <span class="small">optional, for smart search</span> <a href="https://console.anthropic.com/settings/keys" target="_blank">get</a>
+    <label hidden>Claude (Anthropic) key <span class="small">optional, for smart search</span> <a href="https://console.anthropic.com/settings/keys" target="_blank">get</a>
       <input id="kClaude" type="password"></label>
     <menu><button value="save" id="saveKeys">Save</button></menu>
   </form>
